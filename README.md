@@ -1,35 +1,60 @@
-This is a Kotlin Multiplatform project targeting Android, iOS.
+# Veterinary Clinic 
 
-* [/composeApp](./composeApp/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./composeApp/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./composeApp/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./composeApp/src/jvmMain/kotlin)
-    folder is the appropriate location.
+Кроссплатформенное приложение для ветеринарной клиники, написанное на **Kotlin Multiplatform (KMP)** и **Compose Multiplatform**. Поддерживает Android и iOS.
 
-* [/iosApp](./iosApp/iosApp) contains iOS applications. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+## Функциональность
 
-### Build and Run Android Application
+Приложение позволяет управлять работой ветеринарной клиники через единый интерфейс:
 
-To build and run the development version of the Android app, use the run configuration from the run widget
-in your IDE’s toolbar or build it directly from the terminal:
-- on macOS/Linux
-  ```shell
-  ./gradlew :composeApp:assembleDebug
-  ```
-- on Windows
-  ```shell
-  .\gradlew.bat :composeApp:assembleDebug
-  ```
+- **Пациенты**:
+  - Просмотр списка пациентов с поиском.
+  - Добавление и редактирование информации о животных (Кличка, Вид, Владелец, Телефон, Примечания).
+  - Удаление пациентов (с защитой от случайного удаления через диалоговое окно). **Важно:** При удалении пациента автоматически удаляются все его записи и медкарты.
 
-### Build and Run iOS Application
+- **Записи (Appointments)**:
+  - Планирование визитов к врачу.
+  - Отображение даты, времени и причины визита.
+  - Привязка записи к существующему пациенту.
 
-To build and run the development version of the iOS app, use the run configuration from the run widget
-in your IDE’s toolbar or open the [/iosApp](./iosApp) directory in Xcode and run it from there.
+- **Медкарты (Medical Cards)**:
+  - Ведение историй болезни.
+  - Фиксация диагноза, лечения и даты посещения.
 
----
+## Технологический стек
 
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
+Проект построен с использованием современных библиотек и архитектурных подходов:
+
+- **Язык**: Kotlin
+- **Платформы**: Android, iOS
+- **UI**: Compose Multiplatform — единый UI код для обеих платформ.
+- **Архитектура**: **MVI** (Model-View-Intent) — однонаправленный поток данных, предсказуемое состояние (реализован собственный легковесный модуль).
+- **Навигация**: Voyager — мультиплатформенная библиотека навигации.
+- **DI (Dependency Injection)**: Koin — внедрение зависимостей для KMP.
+- **База данных**: Room — использование нативной БД с поддержкой KMP и SQLite Bundled Driver.
+  - Поддержка связей (Foreign Keys) и каскадного удаления.
+- **Асинхронность**: Kotlin Coroutines & Flow.
+
+## Структура проекта
+
+- **`composeApp`**: Основной модуль с общим UI и DI конфигурацией.
+- **`iosApp`**: Точка входа для iOS приложения.
+- **`common/mvi`**: Модули, реализующие MVI архитектуру (ядро и интеграция с Voyager/Koin).
+- **`components/clinic`**: Бизнес-логика (Domain & Data слои) для работы с сущностями клиники.
+- **`core/database`**: Реализация базы данных Room (схемы, DAO, Entities).
+- **`feature/clinic-home-screen`**: Реализация главного экрана (UI + ViewModel).
+
+## Запуск
+
+### Android
+Откройте проект в Android Studio и запустите конфигурацию `composeApp`.
+
+### iOS
+1. Убедитесь, что у вас установлен Xcode и CocoaPods.
+2. Откройте проект в Android Studio (с плагином KMM) или Fleet.
+3. Запустите конфигурацию `iosApp`.
+   *Либо откройте `iosApp/iosApp.xcworkspace` в Xcode и запустите оттуда.*
+
+## Дизайн
+
+Приложение использует кастомную тему с поддержкой **Светлой** и **Темной** темы. Цвета адаптированы для комфортного восприятия и профессионального вида.
+
