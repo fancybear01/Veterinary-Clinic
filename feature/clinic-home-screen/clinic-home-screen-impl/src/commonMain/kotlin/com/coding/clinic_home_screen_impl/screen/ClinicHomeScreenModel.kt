@@ -16,6 +16,7 @@ import com.coding.clinic.clinic.domain.usecase.ObservePatientsUseCase
 import com.coding.clinic.clinic.domain.usecase.SaveAppointmentUseCase
 import com.coding.clinic.clinic.domain.usecase.SaveMedicalCardUseCase
 import com.coding.clinic.clinic.domain.usecase.SavePatientUseCase
+
 import com.coding.clinic_home_screen_impl.screen.mvi.ClinicHomeAction
 import com.coding.clinic_home_screen_impl.screen.mvi.ClinicHomeEffect
 import com.coding.clinic_home_screen_impl.screen.mvi.ClinicHomeEvent
@@ -62,6 +63,8 @@ internal class ClinicHomeScreenModel(
             is ClinicHomeEffect.MedicalCardsLoaded -> previousState.copy(medicalCards = effect.items)
             is ClinicHomeEffect.ErrorMessageUpdated -> previousState.copy(errorMessage = effect.message)
             is ClinicHomeEffect.TabSelected -> previousState.copy(selectedTab = effect.index)
+            is ClinicHomeEffect.PatientQueryUpdated -> previousState.copy(patientQuery = effect.value)
+            is ClinicHomeEffect.PatientToDeleteUpdated -> previousState.copy(patientToDelete = effect.patient)
             is ClinicHomeEffect.PatientFormUpdated -> previousState.copy(patientForm = effect.form)
             is ClinicHomeEffect.AppointmentFormUpdated -> previousState.copy(appointmentForm = effect.form)
             is ClinicHomeEffect.MedicalCardFormUpdated -> previousState.copy(medicalCardForm = effect.form)
@@ -72,6 +75,9 @@ internal class ClinicHomeScreenModel(
             is ClinicHomeAction.TabSelected ->
                 push(ClinicHomeEffect.TabSelected(action.index))
 
+            is ClinicHomeAction.PatientQueryChanged ->
+                push(ClinicHomeEffect.PatientQueryUpdated(action.value))
+
             is ClinicHomeAction.PatientNameChanged -> updatePatientForm { it.copy(name = action.value) }
             is ClinicHomeAction.PatientSpeciesChanged -> updatePatientForm { it.copy(species = action.value) }
             is ClinicHomeAction.PatientOwnerNameChanged -> updatePatientForm { it.copy(ownerName = action.value) }
@@ -79,7 +85,15 @@ internal class ClinicHomeScreenModel(
             is ClinicHomeAction.PatientNotesChanged -> updatePatientForm { it.copy(notes = action.value) }
             ClinicHomeAction.PatientClearClicked -> clearPatientForm()
             is ClinicHomeAction.PatientEditClicked -> loadPatientForm(action.patient)
-            is ClinicHomeAction.PatientDeleteClicked -> deletePatientUseCase(action.patient)
+            is ClinicHomeAction.PatientDeleteClicked -> push(ClinicHomeEffect.PatientToDeleteUpdated(action.patient))
+            ClinicHomeAction.PatientCancelDelete -> push(ClinicHomeEffect.PatientToDeleteUpdated(null))
+            ClinicHomeAction.PatientConfirmDelete -> {
+                val patient = stateFlow.value.patientToDelete
+                if (patient != null) {
+                    deletePatientUseCase(patient)
+                }
+                push(ClinicHomeEffect.PatientToDeleteUpdated(null))
+            }
             ClinicHomeAction.PatientSaveClicked -> savePatient()
 
             is ClinicHomeAction.AppointmentPatientIdChanged -> updateAppointmentForm { it.copy(patientId = action.value) }
@@ -180,7 +194,7 @@ internal class ClinicHomeScreenModel(
     private suspend fun savePatient() {
         val form = stateFlow.value.patientForm
         if (form.name.isBlank() || form.species.isBlank()) {
-            push(ClinicHomeEffect.ErrorMessageUpdated("Enter name and species."))
+            push(ClinicHomeEffect.ErrorMessageUpdated("Введите кличку и вид."))
             return
         }
         val now = kotlin.time.Clock.System.now().toEpochMilliseconds()
@@ -200,11 +214,11 @@ internal class ClinicHomeScreenModel(
     private suspend fun saveAppointment() {
         val form = stateFlow.value.appointmentForm
         if (form.patientId.isBlank() || form.doctorName.isBlank()) {
-            push(ClinicHomeEffect.ErrorMessageUpdated("Enter patient id and doctor name."))
+            push(ClinicHomeEffect.ErrorMessageUpdated("Введите ID пациента и врача."))
             return
         }
         if (getPatientUseCase(form.patientId.trim()) == null) {
-            push(ClinicHomeEffect.ErrorMessageUpdated("Patient not found."))
+            push(ClinicHomeEffect.ErrorMessageUpdated("Пациент не найден."))
             return
         }
         val now = kotlin.time.Clock.System.now().toEpochMilliseconds()
@@ -223,11 +237,11 @@ internal class ClinicHomeScreenModel(
     private suspend fun saveMedicalCard() {
         val form = stateFlow.value.medicalCardForm
         if (form.patientId.isBlank() || form.diagnosis.isBlank()) {
-            push(ClinicHomeEffect.ErrorMessageUpdated("Enter patient id and diagnosis."))
+            push(ClinicHomeEffect.ErrorMessageUpdated("Введите ID пациента и диагноз."))
             return
         }
         if (getPatientUseCase(form.patientId.trim()) == null) {
-            push(ClinicHomeEffect.ErrorMessageUpdated("Patient not found."))
+            push(ClinicHomeEffect.ErrorMessageUpdated("Пациент не найден."))
             return
         }
         val now = kotlin.time.Clock.System.now().toEpochMilliseconds()

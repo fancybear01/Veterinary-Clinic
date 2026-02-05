@@ -8,6 +8,7 @@ import com.coding.mvi_general.MviAction
 internal sealed interface ClinicHomeAction : MviAction {
     data class TabSelected(val index: Int) : ClinicHomeAction
 
+    data class PatientQueryChanged(val value: String) : ClinicHomeAction
     data class PatientNameChanged(val value: String) : ClinicHomeAction
     data class PatientSpeciesChanged(val value: String) : ClinicHomeAction
     data class PatientOwnerNameChanged(val value: String) : ClinicHomeAction
@@ -17,6 +18,8 @@ internal sealed interface ClinicHomeAction : MviAction {
     data object PatientClearClicked : ClinicHomeAction
     data class PatientEditClicked(val patient: Patient) : ClinicHomeAction
     data class PatientDeleteClicked(val patient: Patient) : ClinicHomeAction
+    data object PatientConfirmDelete : ClinicHomeAction
+    data object PatientCancelDelete : ClinicHomeAction
 
     data class AppointmentPatientIdChanged(val value: String) : ClinicHomeAction
     data class AppointmentDoctorNameChanged(val value: String) : ClinicHomeAction

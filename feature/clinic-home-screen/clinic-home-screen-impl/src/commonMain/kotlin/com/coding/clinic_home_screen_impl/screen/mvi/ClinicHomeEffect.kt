@@ -12,6 +12,8 @@ internal sealed interface ClinicHomeEffect : MviEffect {
     data class ErrorMessageUpdated(val message: String?) : ClinicHomeEffect
 
     data class TabSelected(val index: Int) : ClinicHomeEffect
+    data class PatientQueryUpdated(val value: String) : ClinicHomeEffect
+    data class PatientToDeleteUpdated(val patient: Patient?) : ClinicHomeEffect
     data class PatientFormUpdated(val form: ClinicHomeState.PatientForm) : ClinicHomeEffect
     data class AppointmentFormUpdated(val form: ClinicHomeState.AppointmentForm) : ClinicHomeEffect
     data class MedicalCardFormUpdated(val form: ClinicHomeState.MedicalCardForm) : ClinicHomeEffect

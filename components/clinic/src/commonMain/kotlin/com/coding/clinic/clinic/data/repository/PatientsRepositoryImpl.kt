@@ -14,8 +14,13 @@ internal class PatientsRepositoryImpl(
     override fun observePatients(): Flow<List<Patient>> =
         dao.getAllPatients().map { list -> list.map { it.toDomain() } }
 
+    override suspend fun getPatientsOnce(): List<Patient> =
+        dao.getAllPatientsOnce().map { it.toDomain() }
+
     override suspend fun getPatient(id: String): Patient? =
         dao.getById(id)?.toDomain()
+
+    override suspend fun countPatients(): Long = dao.count()
 
     override suspend fun savePatient(patient: Patient) {
         dao.insert(patient.toEntity())

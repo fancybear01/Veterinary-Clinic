@@ -12,6 +12,9 @@ interface AppointmentsDao {
     @Query("SELECT * FROM appointments ORDER BY createdAt DESC")
     fun getAllAppointments(): Flow<List<AppointmentEntity>>
 
+    @Query("SELECT * FROM appointments ORDER BY createdAt DESC")
+    suspend fun getAllAppointmentsOnce(): List<AppointmentEntity>
+
     @Query("SELECT * FROM appointments WHERE id = :id")
     suspend fun getById(id: String): AppointmentEntity?
 

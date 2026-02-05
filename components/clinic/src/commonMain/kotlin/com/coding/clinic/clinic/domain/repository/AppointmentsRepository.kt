@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.Flow
 
 interface AppointmentsRepository {
     fun observeAppointments(): Flow<List<Appointment>>
+    suspend fun getAppointmentsOnce(): List<Appointment>
     suspend fun getAppointment(id: String): Appointment?
     suspend fun saveAppointment(appointment: Appointment)
     suspend fun deleteAppointment(appointment: Appointment)

@@ -14,6 +14,9 @@ internal class AppointmentsRepositoryImpl(
     override fun observeAppointments(): Flow<List<Appointment>> =
         dao.getAllAppointments().map { list -> list.map { it.toDomain() } }
 
+    override suspend fun getAppointmentsOnce(): List<Appointment> =
+        dao.getAllAppointmentsOnce().map { it.toDomain() }
+
     override suspend fun getAppointment(id: String): Appointment? =
         dao.getById(id)?.toDomain()
 

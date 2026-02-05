@@ -13,6 +13,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.coding.clinic_home_screen_impl.screen.compose.AppointmentsTab
+import com.coding.clinic_home_screen_impl.screen.compose.DeleteConfirmationDialog
+import com.coding.clinic_home_screen_impl.screen.compose.MedicalCardsTab
+import com.coding.clinic_home_screen_impl.screen.compose.PatientsTab
 import com.coding.clinic_home_screen_impl.screen.mvi.ClinicHomeAction
 import com.coding.clinic_home_screen_impl.screen.mvi.ClinicHomeEvent
 import com.coding.clinic_home_screen_impl.screen.mvi.ClinicHomeState
@@ -41,6 +45,14 @@ private fun ClinicHomeScreenContent(
     state: ClinicHomeState,
     onAction: (ClinicHomeAction) -> Unit
 ) {
+    if (state.patientToDelete != null) {
+        DeleteConfirmationDialog(
+            patientName = state.patientToDelete.name,
+            onConfirm = { onAction(ClinicHomeAction.PatientConfirmDelete) },
+            onDismiss = { onAction(ClinicHomeAction.PatientCancelDelete) }
+        )
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(title = { Text(text = "Ветеринарная клиника") })

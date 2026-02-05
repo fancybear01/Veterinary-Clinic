@@ -14,8 +14,13 @@ internal class MedicalCardsRepositoryImpl(
     override fun observeMedicalCards(): Flow<List<MedicalCard>> =
         dao.getAllMedicalCards().map { list -> list.map { it.toDomain() } }
 
+    override suspend fun getMedicalCardsOnce(): List<MedicalCard> =
+        dao.getAllMedicalCardsOnce().map { it.toDomain() }
+
     override suspend fun getMedicalCard(id: String): MedicalCard? =
         dao.getById(id)?.toDomain()
+
+    override suspend fun countMedicalCards(): Long = dao.count()
 
     override suspend fun saveMedicalCard(card: MedicalCard) {
         dao.insert(card.toEntity())

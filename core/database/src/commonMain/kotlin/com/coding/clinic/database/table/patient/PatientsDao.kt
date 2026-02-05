@@ -12,8 +12,14 @@ interface PatientsDao {
     @Query("SELECT * FROM patients ORDER BY createdAt DESC")
     fun getAllPatients(): Flow<List<PatientEntity>>
 
+    @Query("SELECT * FROM patients ORDER BY createdAt DESC")
+    suspend fun getAllPatientsOnce(): List<PatientEntity>
+
     @Query("SELECT * FROM patients WHERE id = :id")
     suspend fun getById(id: String): PatientEntity?
+
+    @Query("SELECT COUNT(*) FROM patients")
+    suspend fun count(): Long
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(patient: PatientEntity)

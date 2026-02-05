@@ -10,22 +10,16 @@ import com.coding.mvi_general.MviEvent
 import com.coding.mvi_general.MviState
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.Channel.Factory.UNLIMITED
-import kotlinx.coroutines.channels.getOrElse
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 
@@ -46,10 +40,8 @@ internal class MviImpl
     private val effectChannel: Channel<Effect> = Channel(UNLIMITED)
     private val actionChannel: Channel<Action> = Channel(UNLIMITED)
 
-    private val bufferStateFlow: MutableSharedFlow<State> = MutableSharedFlow(
-        extraBufferCapacity = 1,
-        onBufferOverflow = BufferOverflow.DROP_OLDEST
-    )
+    private val _stateFlow = MutableStateFlow(defaultState)
+    override val stateFlow: StateFlow<State> = _stateFlow
 
     override val eventFlow: Flow<Event> by lazy {
         eventChannel
@@ -58,47 +50,46 @@ internal class MviImpl
             .flowOn(dispatcher)
     }
 
-    override val stateFlow: StateFlow<State> by lazy {
-        bufferStateFlow
-            .onStart { logger.log(defaultState) }
-            .onStart {
-                scope.launch(dispatcher + supervisorHandler(logger::logUnknown)) {
-                    actionChannel
-                        .receiveAsFlow()
-                        .onEach(logger::log)
-                        .onEach { launchActor(it, actor) }
-                        .retryIfError()
-                        .launchIn(this)
+    init {
+        logger.log(defaultState)
+        scope.launch(dispatcher + supervisorHandler(logger::logUnknown)) {
+            // Actions
+            actionChannel
+                .receiveAsFlow()
+                .onEach(logger::log)
+                .onEach { launchActor(it, actor) }
+                .retryIfError()
+                .launchIn(this)
 
-                    effectChannel
-                        .receiveAsFlow()
-                        .onEach(logger::log)
-                        .map { reducer(it, stateFlow.value) }
-                        .onEach(bufferStateFlow::emit)
-                        .onEach(logger::log)
-                        .retryIfError()
-                        .launchIn(this)
-
-                    launchBootstrap(bootstrap)
+            // Effects
+            effectChannel
+                .receiveAsFlow()
+                .onEach(logger::log)
+                .map { effect ->
+                    val currentState = _stateFlow.value
+                    val newState = reducer(effect, currentState)
+                    _stateFlow.value = newState
+                    newState
                 }
-            }
-            .distinctUntilChanged()
-            .flowOn(dispatcher)
-            .retryIfError()
-            .stateIn(scope, SharingStarted.Lazily, defaultState)
+                .onEach(logger::log)
+                .retryIfError()
+                .launchIn(this)
+
+            launchBootstrap(bootstrap)
+        }
     }
 
-    override fun push(action: Action) = actionChannel
-        .trySend(action)
-        .getOrElse { logger.log(action, it) }
+    override fun push(action: Action) {
+        actionChannel.trySend(action)
+    }
 
-    override fun push(effect: Effect) = effectChannel
-        .trySend(effect)
-        .getOrElse { logger.log(effect, it) }
+    override fun push(effect: Effect) {
+        effectChannel.trySend(effect)
+    }
 
-    override fun push(event: Event) = eventChannel
-        .trySend(event)
-        .getOrElse { logger.log(event, it) }
+    override fun push(event: Event) {
+        eventChannel.trySend(event)
+    }
 
     private suspend fun launchActor(
         action: Action,

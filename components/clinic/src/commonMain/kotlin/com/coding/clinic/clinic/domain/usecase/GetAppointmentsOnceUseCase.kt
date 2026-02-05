@@ -1,0 +1,10 @@
+package com.coding.clinic.clinic.domain.usecase
+
+import com.coding.clinic.clinic.domain.model.Appointment
+import com.coding.clinic.clinic.domain.repository.AppointmentsRepository
+
+class GetAppointmentsOnceUseCase(
+    private val repository: AppointmentsRepository
+) {
+    suspend operator fun invoke(): List<Appointment> = repository.getAppointmentsOnce()
+}

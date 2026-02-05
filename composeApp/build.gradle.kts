@@ -47,7 +47,6 @@ kotlin {
             implementation(libs.voyager.koin)
             implementation(libs.voyager.screenModel)
             implementation(libs.voyager.navigator)
-            implementation(libs.kotlinx.datetime)
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)

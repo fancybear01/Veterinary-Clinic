@@ -11,6 +11,8 @@ internal data class ClinicHomeState(
     val patients: List<Patient>,
     val appointments: List<Appointment>,
     val medicalCards: List<MedicalCard>,
+    val patientQuery: String,
+    val patientToDelete: Patient?,
     val patientForm: PatientForm,
     val appointmentForm: AppointmentForm,
     val medicalCardForm: MedicalCardForm
@@ -48,6 +50,8 @@ internal data class ClinicHomeState(
             patients = emptyList(),
             appointments = emptyList(),
             medicalCards = emptyList(),
+            patientQuery = "",
+            patientToDelete = null,
             patientForm = PatientForm(
                 editingId = null,
                 name = "",
